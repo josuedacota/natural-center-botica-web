@@ -25,7 +25,7 @@ public class AdminPedidosServlet extends HttpServlet {
 
 	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
 		Integer suc = sucursalDe(req);
-		req.setAttribute("pedidos", Db.query("SELECT p.*, u.nombre cliente, s.nombre sucursal FROM pedido p JOIN usuario u ON u.id=p.usuario_id JOIN sucursal s ON s.id=p.sucursal_id WHERE (?::int IS NULL OR p.sucursal_id=?) ORDER BY p.id DESC", suc, suc));
+		req.setAttribute("pedidos", Db.query("SELECT p.*, u.nombre cliente, s.nombre sucursal FROM pedido p JOIN usuario u ON u.id=p.usuario_id JOIN sucursal s ON s.id=p.sucursal_id WHERE (?::int IS NULL OR p.sucursal_id=?) AND (?::text IS NULL OR p.id::text = ? OR u.nombre ILIKE '%'||?||'%') ORDER BY p.id DESC", suc, suc, ReportesServlet.f(req.getParameter("q")), ReportesServlet.f(req.getParameter("q")), ReportesServlet.f(req.getParameter("q"))));
 		req.setAttribute("estados", ESTADOS);
 		req.setAttribute("base", req.getServletPath());
 		req.getRequestDispatcher("/WEB-INF/jsp/admin-pedidos.jsp").forward(req, res);

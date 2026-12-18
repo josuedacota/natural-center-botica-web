@@ -1299,3 +1299,258 @@ form.cant input.qty {
     display: inline-block;
     text-decoration: none
 }
+
+/* ===== Consultas y gráficos ===== */
+.indice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 1rem 0 1.5rem
+}
+
+.indice a {
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: var(--g2);
+    color: var(--gd);
+    text-decoration: none;
+    font-size: .88rem
+}
+
+.indice a:hover {
+    background: #d6e9d1
+}
+
+.consulta {
+    background: #fff;
+    border: 1px solid #dfe8dc;
+    border-radius: 14px;
+    padding: 1rem 1.2rem 1.2rem;
+    margin-bottom: 1.2rem;
+    scroll-margin-top: 5rem
+}
+
+.consulta h2 {
+    font-size: 1.25rem;
+    margin: 0 0 .8rem
+}
+
+.consulta h2 small {
+    font-family: system-ui, "Segoe UI", Arial, sans-serif;
+    font-size: .8rem;
+    font-weight: 400
+}
+
+.chartbox {
+    position: relative;
+    height: 300px;
+    margin-bottom: 1rem
+}
+
+.chartbox.chart-pie {
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto
+}
+
+@media(max-width:700px) {
+    .consulta {
+        padding: .8rem
+    }
+
+    .chartbox {
+        height: 240px
+    }
+}
+
+/* ===== Menú "Administrar" ===== */
+details.mas {
+    position: relative;
+    margin-left: 1.1rem
+}
+
+details.mas summary {
+    list-style: none;
+    cursor: pointer;
+    padding: .25rem 0;
+    color: var(--gd);
+    font-weight: 500;
+    border-bottom: 2px solid transparent
+}
+
+details.mas summary::-webkit-details-marker {
+    display: none
+}
+
+details.mas summary::after {
+    content: " ▾";
+    font-size: .8em
+}
+
+details.mas[open] summary,
+details.mas summary:hover {
+    border-bottom-color: var(--rosa)
+}
+
+.mas-lista {
+    position: absolute;
+    right: 0;
+    top: calc(100% + .5rem);
+    z-index: 30;
+    min-width: 11rem;
+    padding: .4rem;
+    background: #fff;
+    border: 1px solid #dfe8dc;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(31, 74, 43, .16)
+}
+
+.top nav .mas-lista a {
+    display: block;
+    margin: 0;
+    padding: .55rem .8rem;
+    border: 0;
+    border-radius: 8px
+}
+
+.top nav .mas-lista a:hover {
+    background: var(--g2)
+}
+
+@media(max-width:800px) {
+    details.mas {
+        margin: 0;
+        border-top: 1px solid #e6eee3
+    }
+
+    details.mas summary {
+        padding: .8rem .5rem;
+        min-height: 44px
+    }
+
+    .mas-lista {
+        position: static;
+        box-shadow: none;
+        border: 0;
+        padding: 0 0 .4rem 1rem
+    }
+}
+
+/* ===== Consultas: orden y respiro ===== */
+.consulta-filtros {
+    background: #fff;
+    border: 1px solid #dfe8dc;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0 1.2rem
+}
+
+.consulta-filtros .filtros {
+    margin-bottom: 0;
+    flex-wrap: wrap
+}
+
+.consulta-filtros .filtros+.alert,
+.consulta-filtros .filtros+.okbox,
+.consulta-filtros .alert+.filtros,
+.consulta-filtros .okbox+.filtros {
+    margin-top: .8rem
+}
+
+.consulta-filtros .filtros.correo {
+    margin-top: .9rem;
+    padding-top: .9rem;
+    border-top: 1px dashed #d4e2cf
+}
+
+.consulta-filtros .filtros.correo label {
+    max-width: 440px
+}
+
+.consulta-filtros .filtros label {
+    min-width: 150px
+}
+
+.indice {
+    gap: .55rem .6rem;
+    margin: 1.2rem 0 1.6rem
+}
+
+.indice a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem .85rem .3rem .35rem;
+    background: #fff;
+    border: 1px solid #dfe8dc;
+    font-size: .9rem;
+    transition: background .15s, border-color .15s
+}
+
+.indice a:hover {
+    background: var(--g2);
+    border-color: #bcd5b6
+}
+
+.n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    background: var(--gd);
+    color: #fff;
+    font: 600 .78rem/1 system-ui, "Segoe UI", Arial, sans-serif
+}
+
+.consulta h2 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem
+}
+
+.consulta {
+    padding: 1.2rem 1.4rem 1.4rem;
+    margin-bottom: 1.5rem
+}
+
+.consulta .chartbox {
+    margin-bottom: 0
+}
+
+.consulta.grafico {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem 1.8rem;
+    align-items: start
+}
+
+.consulta.grafico>h2 {
+    grid-column: 1 / -1
+}
+
+.consulta.grafico>.muted {
+    grid-column: 1 / -1
+}
+
+.consulta.grafico .chartbox.chart-pie {
+    max-width: 380px;
+    width: 100%
+}
+
+@media(max-width:900px) {
+    .consulta.grafico {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .consulta {
+        padding: 1rem
+    }
+
+    .consulta-filtros {
+        padding: .9rem
+    }
+}

@@ -5,7 +5,30 @@
       <label>Desde<input type="date" name="desde" value="${param.desde}"></label>
       <label>Hasta<input type="date" name="hasta" value="${param.hasta}"></label>
       <button class="btn">Filtrar</button>
+      <a class="btn ghost"
+        href="${ctx}/pdf/ventas?desde=<c:out value='${param.desde}'/>&hasta=<c:out value='${param.hasta}'/>"
+        target="_blank" rel="noopener">Descargar PDF</a>
       <c:if test="${not empty param.desde or not empty param.hasta}"><a href="${ctx}${base}">Quitar filtro</a></c:if>
+    </form>
+    <c:if test="${param.correo == 'ok'}">
+      <p class="okbox" role="status">Reporte enviado por correo.</p>
+    </c:if>
+    <c:if test="${param.correo == 'nosmtp'}">
+      <p class="alert" role="alert">El envío por correo no está configurado en el servidor.</p>
+    </c:if>
+    <c:if test="${param.correo == 'invalido'}">
+      <p class="alert" role="alert">Escribe un correo válido.</p>
+    </c:if>
+    <c:if test="${param.correo == 'error'}">
+      <p class="alert" role="alert">No se pudo enviar el correo. Revisa la configuración SMTP.</p>
+    </c:if>
+    <form class="filtros" method="post"
+      action="${ctx}${base == '/vendedor/reportes' || base == '/vendedor/consultas' ? '/vendedor' : '/admin'}/enviar-reporte">
+      <input type="hidden" name="desde" value="<c:out value='${param.desde}'/>"><input type="hidden" name="hasta"
+        value="<c:out value='${param.hasta}'/>">
+      <label>Enviar reporte PDF por correo<input type="email" name="correo" placeholder="Vacío = a mi correo"
+          maxlength="120"></label>
+      <button class="btn">Enviar</button>
     </form>
     <c:if test="${not empty error}">
       <p class="alert">${error}</p>

@@ -48,6 +48,8 @@
                                 maxFractionDigits="0" />
                         </td>
                         <td>
+                            <a href="${ctx}/pdf/comprobante?id=${p.id}" target="_blank" rel="noopener">Comprobante
+                                PDF</a>
                             <c:if test="${p.estado == 'PENDIENTE'}">
                                 <form method="post" action="${ctx}/pedido"
                                     onsubmit="return confirm('¿Cancelar el pedido #${p.id}? Las unidades volverán a la sucursal.');">

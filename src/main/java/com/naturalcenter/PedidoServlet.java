@@ -66,8 +66,7 @@ public class PedidoServlet extends HttpServlet {
 				for (var e : cart.entrySet()) {
 					var fila = Db.query(c, Db.PROD + "WHERE p.id=? AND p.activo", e.getKey());
 					if (fila.isEmpty())
-						throw new IllegalStateException(
-								"Un producto del carrito ya no está disponible. Quítalo e intenta de nuevo.");
+						throw new IllegalStateException("Un producto del carrito ya no está disponible. Quítalo e intenta de nuevo.");
 					BigDecimal pf = (BigDecimal) fila.get(0).get("precio_final");
 					precios.put(e.getKey(), pf);
 					pcts.put(e.getKey(), fila.get(0).get("descuento_pct"));
@@ -87,6 +86,7 @@ public class PedidoServlet extends HttpServlet {
 							pid, e.getKey(), e.getValue(), precios.get(e.getKey()), pcts.get(e.getKey()));
 				c.commit();
 				cart.clear();
+				enviarComprobante(req, pid);
 				res.sendRedirect("pedido?ok=" + pid);
 			} catch (IllegalStateException ex) {
 				c.rollback();
@@ -101,33 +101,45 @@ public class PedidoServlet extends HttpServlet {
 	}
 
 	private void cancelar(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-		Integer id = Db.toInt(req.getParameter("id"));
-		boolean ok = false;
-		if (id != null) {
-			try (Connection c = Db.conn()) {
-				c.setAutoCommit(false);
-				try {
-					var p = Db.query(c, "SELECT sucursal_id, estado FROM pedido WHERE id=? AND usuario_id=? FOR UPDATE",
-							id, uid(req));
-					if (!p.isEmpty() && "PENDIENTE".equals(p.get(0).get("estado"))) {
-						Db.update(c,
-								"UPDATE inventario i SET stock = i.stock + d.cantidad FROM detalle_pedido d WHERE d.pedido_id=? AND i.producto_id=d.producto_id AND i.sucursal_id=?",
-								id, p.get(0).get("sucursal_id"));
-						Db.update(c, "UPDATE pedido SET estado='CANCELADO' WHERE id=?", id);
-						c.commit();
-						ok = true;
-					} else {
-						c.rollback();
-					}
-				} catch (SQLException | RuntimeException e) {
-					c.rollback();
-					throw e;
-				}
-			} catch (SQLException e) {
-				throw new ServletException(e);
-			}
+        	Integer id = Db.toInt(req.getParameter("id"));
+        	boolean ok = false;
+        	if (id != null) {
+            	try (Connection c = Db.conn()) {
+                	c.setAutoCommit(false);
+                	try {
+                    	var p = Db.query(c, "SELECT sucursal_id, estado FROM pedido WHERE id=? AND usuario_id=? FOR UPDATE", id, uid(req));
+                    	if (!p.isEmpty() && "PENDIENTE".equals(p.get(0).get("estado"))) {
+                        	Db.update(c, "UPDATE inventario i SET stock = i.stock + d.cantidad FROM detalle_pedido d WHERE d.pedido_id=? AND i.producto_id=d.producto_id AND i.sucursal_id=?", id, p.get(0).get("sucursal_id"));
+                        	Db.update(c, "UPDATE pedido SET estado='CANCELADO' WHERE id=?", id);
+                        	c.commit();
+                        	ok = true;
+                    	} else {
+                        	c.rollback();
+                    	}
+                	} catch (SQLException | RuntimeException e) {
+                    	c.rollback();
+                    	throw e;
+                	}
+            	} catch (SQLException e) {
+                	throw new ServletException(e);
+            	}
+        	}
+        	res.sendRedirect(ok ? "pedido?cancelado=" + id : "pedido?error=cancelar");
+    	}
+
+	/** Requerimiento 61: manda el comprobante al correo del cliente. Si el correo no está configurado o falla, el pedido no se afecta. */
+	private void enviarComprobante(HttpServletRequest req, int pid) {
+		try {
+			var f = Db.query("SELECT nombre, correo FROM usuario WHERE id=?", uid(req));
+			if (f.isEmpty()) return;
+			String nombre = (String) f.get(0).get("nombre"), correo = (String) f.get(0).get("correo");
+			var ctx = getServletContext();
+			Correo.enviarAsync(correo, "Comprobante de tu pedido #" + pid + " - Natural Center + Botica",
+					"Hola " + nombre + ",\n\nGracias por tu compra. Adjuntamos el comprobante de tu pedido #" + pid + ".\n\nNatural Center + Botica",
+					"comprobante-" + pid + ".pdf", () -> PdfInformes.comprobante(ctx, pid));
+		} catch (RuntimeException e) {
+			System.err.println("[correo] Comprobante no enviado: " + e.getMessage());
 		}
-		res.sendRedirect(ok ? "pedido?cancelado=" + id : "pedido?error=cancelar");
 	}
 
 	/** Guarda el mensaje en la sesión y vuelve al carrito, que lo muestra. */

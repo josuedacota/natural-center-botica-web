@@ -38,8 +38,7 @@ public class CatalogoServlet extends HttpServlet {
 		if (FavoritoServlet.esCliente(req.getSession())) {
 			req.setAttribute("favoritos", FavoritoServlet.ids(PedidoServlet.uid(req)));
 			String qs = req.getQueryString();
-			req.setAttribute("volver",
-					FavoritoServlet.volverSeguro(qs == null || qs.isEmpty() ? "catalogo" : "catalogo?" + qs));
+			req.setAttribute("volver", FavoritoServlet.volverSeguro(qs == null || qs.isEmpty() ? "catalogo" : "catalogo?" + qs));
 		}
 		req.getRequestDispatcher("/WEB-INF/jsp/catalogo.jsp").forward(req, res);
 	}

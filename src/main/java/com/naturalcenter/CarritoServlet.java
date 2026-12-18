@@ -18,10 +18,7 @@ public class CarritoServlet extends HttpServlet {
 		return c;
 	}
 
-	/**
-	 * Solo los clientes (o visitantes que aún no inician sesión) usan el carrito;
-	 * ADMIN y VENDEDOR no compran.
-	 */
+	/** Solo los clientes (o visitantes que aún no inician sesión) usan el carrito; ADMIN y VENDEDOR no compran. */
 	@SuppressWarnings("unchecked")
 	static boolean puedeComprar(HttpSession s) {
 		Map<String, Object> u = (Map<String, Object>) s.getAttribute("usuario");
@@ -41,16 +38,13 @@ public class CarritoServlet extends HttpServlet {
 		List<Map<String, Object>> items = new ArrayList<>();
 		List<String> retirados = new ArrayList<>();
 		BigDecimal total = BigDecimal.ZERO;
-		// Si un producto del carrito se ocultó (HU-16), se retira y se avisa: antes
-		// quedaba
-		// invisible en el carrito pero hacía fallar la confirmación sin que se pudiera
-		// quitar.
+		// Si un producto del carrito se ocultó (HU-16), se retira y se avisa: antes quedaba
+		// invisible en el carrito pero hacía fallar la confirmación sin que se pudiera quitar.
 		for (var e : new ArrayList<>(cart(req.getSession()).entrySet())) {
 			var l = Db.query(Db.PROD + "WHERE p.id=? AND p.activo", e.getKey());
 			if (l.isEmpty()) {
 				cart(req.getSession()).remove(e.getKey());
-				retirados.add(Db.query("SELECT nombre FROM producto WHERE id=?", e.getKey()).stream().findFirst()
-						.map(m -> (String) m.get("nombre")).orElse("#" + e.getKey()));
+				retirados.add(Db.query("SELECT nombre FROM producto WHERE id=?", e.getKey()).stream().findFirst().map(m -> (String) m.get("nombre")).orElse("#" + e.getKey()));
 				continue;
 			}
 			Map<String, Object> it = l.get(0);
@@ -61,8 +55,7 @@ public class CarritoServlet extends HttpServlet {
 			total = total.add(sub);
 		}
 		if (!retirados.isEmpty() && req.getAttribute("error") == null)
-			req.setAttribute("error", "Se quitó del carrito un producto que ya no está disponible: "
-					+ String.join(", ", retirados) + ".");
+			req.setAttribute("error", "Se quitó del carrito un producto que ya no está disponible: " + String.join(", ", retirados) + ".");
 		req.setAttribute("items", items);
 		req.setAttribute("total", total);
 		req.setAttribute("sucursales", Db.sucursales());

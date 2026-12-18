@@ -18,7 +18,7 @@ public class AuthFilter implements Filter {
 		Map<String, Object> u = (Map<String, Object>) req.getSession().getAttribute("usuario");
 		Object rol = u == null ? null : u.get("rol");
 		boolean admin = path.startsWith("/admin"), vend = path.startsWith("/vendedor");
-		boolean privada = admin || vend || path.equals("/pedido") || path.equals("/perfil") || path.equals("/favoritos");
+		boolean privada = admin || vend || path.equals("/pedido") || path.equals("/perfil") || path.equals("/favoritos") || path.startsWith("/pdf");
 		if (privada && (u == null || (admin && !"ADMIN".equals(rol)) || (vend && !"VENDEDOR".equals(rol)))) {
 			res.sendRedirect(req.getContextPath() + "/login");
 			return;
