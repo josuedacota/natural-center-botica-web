@@ -18,6 +18,8 @@ Proyecto final de la asignatura **Desarrollo de Software I** — Facultad de Ing
 
 El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digital propio: los precios y la disponibilidad se consultan por mensajería. Este prototipo permite que el cliente consulte un catálogo actualizado, vea precio, descuento y existencias por sucursal, y realice pedidos en línea; y que el administrador mantenga el catálogo vigente.
 
+- **Desactivar existencias por sucursal (requerimiento 26):** al editar un producto, el administrador puede desmarcar "Registro activo" en una sucursal. Ese registro deja de contarse en el stock, el catálogo y los PDF, y no se puede comprar en esa sucursal. Se reactiva con la misma casilla.
+
 ## Funcionalidades
 
 **Cliente**

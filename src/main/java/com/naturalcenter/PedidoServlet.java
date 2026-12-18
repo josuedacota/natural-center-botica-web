@@ -72,7 +72,7 @@ public class PedidoServlet extends HttpServlet {
 					pcts.put(e.getKey(), fila.get(0).get("descuento_pct"));
 					total = total.add(pf.multiply(BigDecimal.valueOf(e.getValue())));
 					if (Db.update(c,
-							"UPDATE inventario SET stock=stock-? WHERE producto_id=? AND sucursal_id=? AND stock>=?",
+							"UPDATE inventario SET stock=stock-? WHERE producto_id=? AND sucursal_id=? AND activo AND stock>=?",
 							e.getValue(), e.getKey(), suc, e.getValue()) == 0)
 						throw new IllegalStateException(
 								"No hay existencias suficientes en la sucursal elegida para uno de los productos.");

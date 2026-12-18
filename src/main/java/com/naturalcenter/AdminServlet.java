@@ -32,16 +32,21 @@ public class AdminServlet extends HttpServlet {
 		req.setAttribute("categorias", Db.query("SELECT * FROM categoria WHERE activo ORDER BY id"));
 		req.setAttribute("sucursales", Db.sucursales());
 		Map<Object, String> detalle = new HashMap<>();
-		for (var r : Db.query("SELECT i.producto_id, s.ciudad, i.stock FROM inventario i JOIN sucursal s ON s.id=i.sucursal_id WHERE s.activo ORDER BY s.id"))
-			detalle.merge(r.get("producto_id"), r.get("ciudad") + ": " + r.get("stock"), (a, b) -> a + " · " + b);
+		for (var r : Db.query("SELECT i.producto_id, s.ciudad, i.stock, i.activo FROM inventario i JOIN sucursal s ON s.id=i.sucursal_id WHERE s.activo ORDER BY s.id"))
+			detalle.merge(r.get("producto_id"), r.get("ciudad") + ": " + (Boolean.TRUE.equals(r.get("activo")) ? r.get("stock") : "desactivado"), (a, b) -> a + " · " + b);
 		req.setAttribute("stockDetalle", detalle);
 		Integer ed = Db.toInt(req.getParameter("editar"));
 		if (ed != null) {
 			var l = Db.query("SELECT * FROM producto WHERE id=?", ed);
 			if (!l.isEmpty()) req.setAttribute("ed", l.get(0));
 			Map<Integer, Object> st = new HashMap<>();
-			for (var r : Db.query("SELECT sucursal_id, stock FROM inventario WHERE producto_id=?", ed)) st.put((Integer) r.get("sucursal_id"), r.get("stock"));
+			Map<Integer, Object> inact = new HashMap<>();
+			for (var r : Db.query("SELECT sucursal_id, stock, activo FROM inventario WHERE producto_id=?", ed)) {
+				st.put((Integer) r.get("sucursal_id"), r.get("stock"));
+				if (!Boolean.TRUE.equals(r.get("activo"))) inact.put((Integer) r.get("sucursal_id"), true);
+			}
 			req.setAttribute("stocks", st);
+			req.setAttribute("inactivos", inact);
 		}
 		req.getRequestDispatcher("/WEB-INF/jsp/admin.jsp").forward(req, res);
 	}
@@ -82,8 +87,13 @@ public class AdminServlet extends HttpServlet {
 		ed.put("categoria_id", Db.toInt(req.getParameter("categoria_id")));
 		req.setAttribute("ed", ed);
 		Map<Integer, Object> st = new HashMap<>();
-		for (var s : Db.sucursales()) st.put((Integer) s.get("id"), req.getParameter("stock_" + s.get("id")));
+		Map<Integer, Object> inact = new HashMap<>();
+		for (var s : Db.sucursales()) {
+			st.put((Integer) s.get("id"), req.getParameter("stock_" + s.get("id")));
+			if (req.getParameter("act_" + s.get("id")) == null) inact.put((Integer) s.get("id"), true);
+		}
 		req.setAttribute("stocks", st);
+		req.setAttribute("inactivos", inact);
 	}
 
 	private static String texto(String s, int max, String campo) {
@@ -115,12 +125,14 @@ public class AdminServlet extends HttpServlet {
 		if (Db.query("SELECT 1 FROM categoria WHERE id=? AND activo", cat).isEmpty()) throw new IllegalArgumentException("La categoría no existe.");
 
 		Map<Object, Integer> stocks = new LinkedHashMap<>();
+		Map<Object, Boolean> activos = new HashMap<>();
 		for (var s : Db.sucursales()) {
 			String raw = req.getParameter("stock_" + s.get("id"));
 			Integer n = (raw == null || raw.isBlank()) ? Integer.valueOf(0) : Db.toInt(raw);
 			if (n == null || n < 0 || n > STOCK_MAX)
 				throw new IllegalArgumentException("El stock de " + s.get("ciudad") + " debe ser un número entero entre 0 y " + STOCK_MAX + ".");
 			stocks.put(s.get("id"), n);
+			activos.put(s.get("id"), req.getParameter("act_" + s.get("id")) != null);
 		}
 
 		Object[] f = { nombre, descripcion, presentacion, precio, imagen.isEmpty() ? null : imagen, cat };
@@ -138,7 +150,7 @@ public class AdminServlet extends HttpServlet {
 					pid = id;
 				}
 				for (var e : stocks.entrySet())
-					Db.update(c, "INSERT INTO inventario(producto_id,sucursal_id,stock) VALUES (?,?,?) ON CONFLICT (producto_id,sucursal_id) DO UPDATE SET stock=EXCLUDED.stock", pid, e.getKey(), e.getValue());
+					Db.update(c, "INSERT INTO inventario(producto_id,sucursal_id,stock,activo) VALUES (?,?,?,?) ON CONFLICT (producto_id,sucursal_id) DO UPDATE SET stock=EXCLUDED.stock, activo=EXCLUDED.activo", pid, e.getKey(), e.getValue(), activos.get(e.getKey()));
 				c.commit();
 			} catch (SQLException | RuntimeException e) {
 				c.rollback();

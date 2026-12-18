@@ -15,7 +15,7 @@ public class VendedorStockServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
 		var sucursales = Db.sucursales();
 		Map<Integer, Map<Integer, Integer>> stock = new HashMap<>();
-		for (var f : Db.query("SELECT producto_id, sucursal_id, stock FROM inventario"))
+		for (var f : Db.query("SELECT producto_id, sucursal_id, stock FROM inventario WHERE activo"))
 			stock.computeIfAbsent((Integer) f.get("producto_id"), k -> new HashMap<>()).put((Integer) f.get("sucursal_id"), (Integer) f.get("stock"));
 		List<Map<String, Object>> filas = new ArrayList<>();
 		for (var p : Db.query("SELECT id, nombre, presentacion FROM producto WHERE activo ORDER BY nombre")) {
