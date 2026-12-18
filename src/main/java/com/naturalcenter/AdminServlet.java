@@ -27,7 +27,8 @@ public class AdminServlet extends HttpServlet {
 			req.setAttribute("ok", flash);
 			ses.removeAttribute("flashAdmin");
 		}
-		req.setAttribute("productos", Db.query(Db.PROD + "ORDER BY p.id"));
+		String q = ReportesServlet.f(req.getParameter("q")); // búsqueda por número o nombre
+		req.setAttribute("productos", Db.query(Db.PROD + "WHERE (?::text IS NULL OR p.id::text = ? OR p.nombre ILIKE '%'||?||'%') ORDER BY p.id", q, q, q));
 		req.setAttribute("categorias", Db.query("SELECT * FROM categoria WHERE activo ORDER BY id"));
 		req.setAttribute("sucursales", Db.sucursales());
 		Map<Object, String> detalle = new HashMap<>();

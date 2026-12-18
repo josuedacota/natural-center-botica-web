@@ -12,13 +12,13 @@ BEGIN
   SELECT id INTO u FROM usuario WHERE correo = 'cliente@correo.com';
   IF u IS NULL THEN RAISE NOTICE 'No existe el cliente demo.'; RETURN; END IF;
   FOR o IN SELECT * FROM (VALUES
-    (11, 'Andalucía',    'RECOGER',   'EFECTIVO',      'ENTREGADO', '[["Moringa en cápsulas",1],["Aromática de manzanilla",2]]'::jsonb),
-    (9,  'Bugalagrande', 'DOMICILIO', 'TRANSFERENCIA', 'ENTREGADO', '[["Omega 3",1]]'::jsonb),
-    (7,  'Andalucía',    'RECOGER',   'TARJETA',       'ENTREGADO', '[["Sábila (aloe vera) en gel",2],["Árnica homeopática",1]]'::jsonb),
-    (5,  'Bugalagrande', 'RECOGER',   'EFECTIVO',      'ENTREGADO', '[["Cúrcuma en polvo",2],["Té de jengibre y limón",2]]'::jsonb),
-    (4,  'Andalucía',    'DOMICILIO', 'EFECTIVO',      'CANCELADO', '[["Caléndula en crema",1]]'::jsonb),
-    (2,  'Bugalagrande', 'RECOGER',   'TARJETA',       'LISTO',     '[["Moringa en cápsulas",2]]'::jsonb),
-    (1,  'Andalucía',    'DOMICILIO', 'TRANSFERENCIA', 'PENDIENTE', '[["Omega 3",1],["Sábila (aloe vera) en gel",1]]'::jsonb),
+    (75, 'Andalucía',    'RECOGER',   'EFECTIVO',      'ENTREGADO', '[["Moringa en cápsulas",1],["Aromática de manzanilla",2]]'::jsonb),
+    (50, 'Bugalagrande', 'DOMICILIO', 'TRANSFERENCIA', 'ENTREGADO', '[["Omega 3",1]]'::jsonb),
+    (35, 'Andalucía',    'RECOGER',   'TARJETA',       'ENTREGADO', '[["Sábila (aloe vera) en gel",2],["Árnica homeopática",1]]'::jsonb),
+    (20, 'Bugalagrande', 'RECOGER',   'EFECTIVO',      'ENTREGADO', '[["Cúrcuma en polvo",2],["Té de jengibre y limón",2]]'::jsonb),
+    (12, 'Andalucía',    'DOMICILIO', 'EFECTIVO',      'CANCELADO', '[["Caléndula en crema",1]]'::jsonb),
+    (6,  'Bugalagrande', 'RECOGER',   'TARJETA',       'LISTO',     '[["Moringa en cápsulas",2]]'::jsonb),
+    (2,  'Andalucía',    'DOMICILIO', 'TRANSFERENCIA', 'PENDIENTE', '[["Omega 3",1],["Sábila (aloe vera) en gel",1]]'::jsonb),
     (0,  'Bugalagrande', 'RECOGER',   'EFECTIVO',      'PENDIENTE', '[["Aromática de manzanilla",3]]'::jsonb)
   ) AS t(dias, suc, tipo, pago, estado, items) LOOP
     SELECT id INTO sid FROM sucursal WHERE ciudad = o.suc;

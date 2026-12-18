@@ -1,7 +1,8 @@
 <%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
     <%@ include file="header.jspf" %>
         <h1>Existencias por sucursal</h1>
-        <p class="muted">Solo consulta. Para cambiar el stock, pídelo al administrador.</p>
+        <p class="muted">Solo consulta. Para cambiar el stock, pídelo al administrador. <a href="${ctx}/pdf/productos"
+                target="_blank" rel="noopener">Listado en PDF</a></p>
         <div class="tablewrap">
             <table>
                 <tr>

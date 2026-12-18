@@ -10,10 +10,8 @@ import java.nio.file.*;
 import java.util.UUID;
 
 /**
- * Sube la imagen de un producto desde el panel de administración (solo ADMIN,
- * lo
- * garantiza AuthFilter). Guarda el archivo FUERA de la aplicación para que no
- * se
+ * Sube la imagen de un producto desde el panel de administración (solo ADMIN, lo
+ * garantiza AuthFilter). Guarda el archivo FUERA de la aplicación para que no se
  * pierda al volver a desplegar y responde con la ruta que se guarda en
  * producto.imagen_url (por ejemplo "uploads/4f1c...jpg").
  */
@@ -22,20 +20,14 @@ import java.util.UUID;
 public class ImagenServlet extends HttpServlet {
 	static final long MAX = 5L * 1024 * 1024;
 
-	/**
-	 * Carpeta de imágenes subidas: variable UPLOAD_DIR o ~/natural-center-uploads.
-	 */
+	/** Carpeta de imágenes subidas: variable UPLOAD_DIR o ~/natural-center-uploads. */
 	static Path carpeta() throws IOException {
 		String v = System.getenv("UPLOAD_DIR");
-		Path p = (v == null || v.isBlank()) ? Paths.get(System.getProperty("user.home"), "natural-center-uploads")
-				: Paths.get(v);
+		Path p = (v == null || v.isBlank()) ? Paths.get(System.getProperty("user.home"), "natural-center-uploads") : Paths.get(v);
 		return Files.createDirectories(p);
 	}
 
-	/**
-	 * Extensión según los primeros bytes del archivo (no se confía en el nombre ni
-	 * en el tipo que manda el navegador).
-	 */
+	/** Extensión según los primeros bytes del archivo (no se confía en el nombre ni en el tipo que manda el navegador). */
 	static String extension(byte[] b, int n) {
 		if (n >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF)
 			return "jpg";
@@ -43,8 +35,7 @@ public class ImagenServlet extends HttpServlet {
 			return "png";
 		if (n >= 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8')
 			return "gif";
-		if (n >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E'
-				&& b[10] == 'B' && b[11] == 'P')
+		if (n >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P')
 			return "webp";
 		return null;
 	}

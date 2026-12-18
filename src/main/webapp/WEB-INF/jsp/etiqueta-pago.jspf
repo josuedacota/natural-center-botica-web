@@ -1,7 +1,13 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- Convierte p.metodo_pago en texto para mostrar (variable etiquetaPago). --%>
-<c:choose>
-    <c:when test="${p.metodo_pago == 'TRANSFERENCIA'}"><c:set var="etiquetaPago" value="Transferencia" /></c:when>
-    <c:when test="${p.metodo_pago == 'TARJETA'}"><c:set var="etiquetaPago" value="Tarjeta" /></c:when>
-    <c:otherwise><c:set var="etiquetaPago" value="Efectivo" /></c:otherwise>
-</c:choose>
+    <%-- Convierte p.metodo_pago en texto para mostrar (variable etiquetaPago). --%>
+        <c:choose>
+            <c:when test="${p.metodo_pago == 'TRANSFERENCIA'}">
+                <c:set var="etiquetaPago" value="Transferencia" />
+            </c:when>
+            <c:when test="${p.metodo_pago == 'TARJETA'}">
+                <c:set var="etiquetaPago" value="Tarjeta" />
+            </c:when>
+            <c:otherwise>
+                <c:set var="etiquetaPago" value="Efectivo" />
+            </c:otherwise>
+        </c:choose>

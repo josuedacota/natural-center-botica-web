@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @WebServlet("/admin/descuentos")
 public class AdminDescuentosServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-		req.setAttribute("descuentos", Db.query("SELECT d.*, p.nombre producto, (d.activo AND CURRENT_DATE BETWEEN d.fecha_inicio AND d.fecha_fin) vigente FROM descuento d JOIN producto p ON p.id=d.producto_id ORDER BY d.id DESC"));
+		req.setAttribute("descuentos", Db.query("SELECT d.*, p.nombre producto, (d.activo AND CURRENT_DATE BETWEEN d.fecha_inicio AND d.fecha_fin) vigente FROM descuento d JOIN producto p ON p.id=d.producto_id WHERE (?::text IS NULL OR d.id::text = ? OR p.nombre ILIKE '%'||?||'%') ORDER BY d.id DESC", ReportesServlet.f(req.getParameter("q")), ReportesServlet.f(req.getParameter("q")), ReportesServlet.f(req.getParameter("q"))));
 		req.setAttribute("productos", Db.query("SELECT id, nombre FROM producto WHERE activo ORDER BY nombre"));
 		req.getRequestDispatcher("/WEB-INF/jsp/admin-descuentos.jsp").forward(req, res);
 	}

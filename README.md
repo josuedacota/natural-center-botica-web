@@ -45,8 +45,14 @@ El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digi
 - "Eliminar" oculta el producto del catálogo sin borrar el historial de pedidos; se puede reactivar (HU-16). Pide confirmación al ocultar y avisa el resultado.
 - Descuentos con porcentaje y fechas de inicio y fin.
 - Pedidos de todas las sucursales y cambio de estado (PENDIENTE, LISTO, ENTREGADO, CANCELADO). Cancelar devuelve las unidades al inventario.
-- Usuarios: crear administradores y vendedores, activar o desactivar cuentas.
+- **Usuarios:** buscar por número, nombre o correo; crear administradores y vendedores; modificarlos (incluida una contraseña nueva opcional); activar o desactivar cuentas. No puede cambiar su propio rol ni desactivarse.
+- **Clientes:** listado, búsqueda por número, nombre o correo, edición de datos (nombre, teléfono, dirección, barrio, municipio) y activar o desactivar. El vendedor puede consultarlos (solo lectura).
+- **Sucursales y categorías:** crear, modificar, buscar y activar o desactivar. Una categoría con productos activos y una sucursal con vendedores activos o pedidos pendientes/listos no se pueden desactivar.
+- **Búsqueda por número o nombre** también en productos, descuentos y pedidos.
 - **Reportes de ventas** (HU-25): ventas por sucursal y 5 productos más vendidos, con rango de fechas opcional. No cuenta pedidos cancelados.
+- **Consultas y estadísticas** (`/admin/consultas`, y `/vendedor/consultas` limitada a su sucursal): 10 consultas con filtro de fechas (productos más vendidos, ventas por sucursal, por categoría y por mes, clientes que más compran, productos con pocas existencias, pedidos por estado y por tipo de entrega, productos con descuento vigente y pedidos de un cliente) y 3 gráficos en pantalla (barras, circular y líneas) hechos con Chart.js, incluido dentro del proyecto (`js/chart.umd.js`).
+- **PDF** (`/pdf/...`): comprobante de pedido (cliente dueño, vendedor de la sucursal o admin), listado de productos y reporte de ventas (admin y vendedor). Se generan con una clase propia (`Pdf.java`), sin librerías externas.
+- **Correo con PDF:** al confirmar un pedido se envía el comprobante al correo del cliente, y el admin o el vendedor pueden enviar el reporte de ventas a un correo. Se configura solo con variables de entorno (ver más abajo); si no se configuran, el sistema funciona igual y simplemente no envía correos.
 
 **Reglas de negocio**
 - Al confirmar un pedido se valida y descuenta el inventario de la sucursal elegida en **una sola transacción**: si falta stock, no se guarda nada.
@@ -92,7 +98,19 @@ natural-center/
     │   ├── AdminServlet.java   # CRUD de productos y stock
     │   ├── AdminPedidosServlet.java    # pedidos y estados: admin y vendedor (HU-21)
     │   ├── AdminDescuentosServlet.java # descuentos con fechas
-    │   ├── AdminUsuariosServlet.java   # crear/activar usuarios
+    │   ├── AdminUsuariosServlet.java   # usuarios: buscar, crear, modificar, activar/desactivar
+    │   ├── AdminSucursalesServlet.java # sucursales (CRUD)
+    │   ├── AdminCategoriasServlet.java # categorías (CRUD)
+    │   ├── ClientesServlet.java        # clientes (admin: CRUD; vendedor: consulta)
+    │   ├── ConsultasServlet.java       # 10 consultas y 3 gráficos
+    │   ├── PdfServlet.java             # descarga de PDF
+    │   ├── PdfInformes.java            # arma el comprobante, el listado y el reporte
+    │   ├── Pdf.java                    # generador de PDF sin librerías
+    │   ├── Correo.java                 # envío por SMTP con PDF adjunto
+    │   ├── EnviarReporteServlet.java   # enviar el reporte de ventas por correo
+    │   ├── Json.java                   # datos para los gráficos
+    │   ├── dao/                        # acceso a datos (patrón DAO) de las partes nuevas
+    │   │   ├── ConsultaDao.java, SucursalDao.java, CategoriaDao.java, ClienteDao.java, UsuarioDao.java
     │   ├── VendedorStockServlet.java   # consulta de stock (solo lectura) para el vendedor
     │   └── ReportesServlet.java        # reporte de ventas (HU-25)
     └── webapp/
@@ -144,7 +162,20 @@ Por defecto la aplicación se conecta a `localhost:5432`, base `natural_center`,
 | `DB_USER` | `postgres` |
 | `DB_PASS` | `postgres` |
 
-Windows (CMD): `set DB_PASS=tu_clave` · Linux/macOS: `export DB_PASS=tu_clave`
+Windows (CMD): `set DB_PASS=tu_clave` · PowerShell: `$env:DB_PASS = "tu_clave"` · Linux/macOS: `export DB_PASS=tu_clave`
+
+**Correo (opcional).** Para enviar los PDF por correo, define estas variables antes de iniciar Tomcat (con Gmail se usa una "contraseña de aplicación", nunca la clave normal; no las escribas en el código ni las subas a GitHub):
+
+| Variable | Ejemplo |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `587` (por defecto) |
+| `SMTP_MODE` | `starttls`, `ssl` o `plain` (por defecto según el puerto: 587 starttls, 465 ssl) |
+| `SMTP_USER` | `tu_correo@gmail.com` |
+| `SMTP_PASS` | contraseña de aplicación |
+| `SMTP_FROM` | opcional; por defecto igual a `SMTP_USER` |
+
+Si `SMTP_HOST` no está definido, el sistema no envía correos y todo lo demás funciona igual.
 
 ### 3. Compilar
 
@@ -212,4 +243,8 @@ Después recarga el navegador con `Ctrl + F5`.
 
 ## Alcance del prototipo
 
-Este es un prototipo académico. Queda fuera de su alcance: pasarela de pagos, subida de imágenes (se usa una URL opcional), recuperación de contraseña, envío de PDF por correo y sincronización con el sistema de punto de venta. Los reportes son consultas en pantalla (sin PDF ni gráficos). Las contraseñas se almacenan con SHA-256; para un entorno real se recomienda usar un algoritmo con sal como bcrypt.
+Este es un prototipo académico. Queda fuera de su alcance: pasarela de pagos en línea (HU-27), recuperación de contraseña (HU-26), calificaciones (HU-28) y sincronización con el sistema de punto de venta (HU-31).
+
+**Arquitectura.** Cliente/servidor con servlets (controladores), JSP (vistas) y PostgreSQL. El patrón DAO (`com.naturalcenter.dao`) se aplicó a las partes nuevas (consultas, sucursales, categorías, clientes y usuarios); los servlets más antiguos (catálogo, carrito, pedido, productos) todavía hacen sus consultas directamente con la clase `Db`.
+
+**Seguridad.** Las contraseñas se almacenan con SHA-256 sin sal; para un entorno real se recomienda bcrypt. Los formularios no tienen protección CSRF ni límite de intentos de inicio de sesión. Las imágenes subidas por el administrador se guardan en el computador donde corre Tomcat.
