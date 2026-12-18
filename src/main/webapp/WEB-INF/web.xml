@@ -8,4 +8,12 @@
       <default-content-type>text/html; charset=UTF-8</default-content-type>
     </jsp-property-group>
   </jsp-config>
+  <error-page>
+    <error-code>404</error-code>
+    <location>/WEB-INF/jsp/error.jsp</location>
+  </error-page>
+  <error-page>
+    <error-code>500</error-code>
+    <location>/WEB-INF/jsp/error.jsp</location>
+  </error-page>
 </web-app>

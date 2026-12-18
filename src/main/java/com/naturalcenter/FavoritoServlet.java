@@ -7,10 +7,16 @@ import java.io.IOException;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** HU-29: productos favoritos del cliente. GET lista los favoritos; POST agrega, quita o alterna uno. */
+/**
+ * HU-29: productos favoritos del cliente. GET lista los favoritos; POST agrega,
+ * quita o alterna uno.
+ */
 @WebServlet("/favoritos")
 public class FavoritoServlet extends HttpServlet {
-	/** Solo se vuelve a páginas propias (relativas) para que el parámetro "volver" no sirva de redirección abierta. */
+	/**
+	 * Solo se vuelve a páginas propias (relativas) para que el parámetro "volver"
+	 * no sirva de redirección abierta.
+	 */
 	static final Pattern VOLVER = Pattern.compile("^(catalogo|producto|favoritos)(\\?[A-Za-z0-9_=&%.+~*,;:@/!-]*)?$");
 
 	static String volverSeguro(String v) {
@@ -37,8 +43,11 @@ public class FavoritoServlet extends HttpServlet {
 			return;
 		}
 		int uid = PedidoServlet.uid(req);
-		// Los productos ocultos (HU-16) no se muestran, pero el favorito se conserva por si se reactivan.
-		var lista = Db.query(Db.PROD + "JOIN favorito f ON f.producto_id=p.id WHERE f.usuario_id=? AND p.activo ORDER BY f.fecha DESC, p.nombre", uid);
+		// Los productos ocultos (HU-16) no se muestran, pero el favorito se conserva
+		// por si se reactivan.
+		var lista = Db.query(Db.PROD
+				+ "JOIN favorito f ON f.producto_id=p.id WHERE f.usuario_id=? AND p.activo ORDER BY f.fecha DESC, p.nombre",
+				uid);
 		Set<Integer> favs = new HashSet<>();
 		for (var p : lista)
 			favs.add((Integer) p.get("id"));
@@ -67,9 +76,14 @@ public class FavoritoServlet extends HttpServlet {
 		res.sendRedirect(volverSeguro(req.getParameter("volver")));
 	}
 
-	/** Solo se guardan productos que existen y están activos; si ya era favorito, no hace nada. */
+	/**
+	 * Solo se guardan productos que existen y están activos; si ya era favorito, no
+	 * hace nada.
+	 */
 	private static void agregar(int uid, int producto) {
-		Db.update("INSERT INTO favorito(usuario_id,producto_id) SELECT ?, id FROM producto WHERE id=? AND activo ON CONFLICT DO NOTHING", uid, producto);
+		Db.update(
+				"INSERT INTO favorito(usuario_id,producto_id) SELECT ?, id FROM producto WHERE id=? AND activo ON CONFLICT DO NOTHING",
+				uid, producto);
 	}
 
 	private static int quitar(int uid, int producto) {

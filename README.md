@@ -28,17 +28,20 @@ El negocio atiende en sus locales y a domicilio, pero no tiene un catálogo digi
 - Confirmación de pedido (recoger en sucursal o a domicilio) y consulta de "Mis pedidos".
 
 - Mi perfil: teléfono, dirección, barrio, municipio y contraseña (la dirección se usa al pedir a domicilio).
+- **Carrito y pago:** se puede cambiar la cantidad de cada producto (0 lo quita). Al confirmar se elige el **método de pago**: efectivo, transferencia o tarjeta. Es solo el registro de cómo pagará el cliente (se cobra en la sucursal o en la entrega); el pago en línea con pasarela (HU-27) sigue fuera del alcance. El método se ve en "Mis pedidos" y en los pedidos del administrador y del vendedor.
 - **Favoritos** (HU-29): el corazón ♡ de cada producto (catálogo y detalle) lo guarda en "♥ Favoritos". Quien no ha iniciado sesión va al login. Los favoritos de un producto oculto no se muestran, pero se conservan y reaparecen si se reactiva.
 - **Imágenes** (HU-20): cada producto muestra su imagen (URL o ruta del proyecto) y, si no tiene o la URL falla, el emoji de su categoría. Los 8 productos de ejemplo traen imágenes en `img/productos/`.
 - **Uso desde el celular** (HU-22): menú desplegable ☰, tarjetas de dos columnas, tablas del carrito, de pedidos y del administrador convertidas en tarjetas, y campos y botones de tamaño táctil.
 
 **Vendedor** (pertenece a una sucursal)
-- Ve y cambia el estado de los pedidos **de su sucursal**.
-- Actualiza las existencias de su sucursal.
+- Revisa los pedidos **de su sucursal**, los despacha (LISTO / ENTREGADO) y los cancela (al cancelar, las unidades vuelven al inventario).
+- Ve las ventas de su sucursal (mismo reporte del administrador, limitado a la suya).
+- Consulta el inventario de **todas** las sucursales, solo lectura. No puede modificar el stock: eso es del administrador.
 
 **Administrador**
 - Crear y editar productos (HU-17 y HU-18): nombre, descripción, presentación, precio, categoría e imagen opcional, con vista previa de la imagen. Si el formulario tiene un error se vuelve a mostrar con lo escrito.
 - Gestionar el stock de cada sucursal (HU-19): un campo por sucursal en el mismo formulario; el producto y todo su stock se guardan en **una sola transacción**. La tabla muestra el stock de cada sucursal.
+- Imagen del producto: se arrastra una imagen al recuadro o se hace clic para elegirla (JPG, PNG, WEBP o GIF, máx. 5 MB). También se puede pegar una URL. Los archivos se guardan fuera de la aplicación, en `~/natural-center-uploads` o en la carpeta de la variable `UPLOAD_DIR`, para que no se pierdan al redesplegar.
 - "Eliminar" oculta el producto del catálogo sin borrar el historial de pedidos; se puede reactivar (HU-16). Pide confirmación al ocultar y avisa el resultado.
 - Descuentos con porcentaje y fechas de inicio y fin.
 - Pedidos de todas las sucursales y cambio de estado (PENDIENTE, LISTO, ENTREGADO, CANCELADO). Cancelar devuelve las unidades al inventario.
@@ -73,6 +76,8 @@ natural-center/
 │   ├── schema.sql              # instalación nueva: tablas + datos de ejemplo
 │   ├── migracion_v2.sql        # actualiza una base vieja SIN borrar datos
 │   ├── migracion_v3.sql        # agrega favoritos (HU-29) e imágenes de ejemplo (HU-20) SIN borrar datos
+│   ├── migracion_v4.sql        # agrega el método de pago del pedido SIN borrar datos
+│   ├── datos_demo.sql          # OPCIONAL: 8 pedidos de ejemplo para ver Pedidos y Reportes con datos
 │   └── migracion_estado.sql    # solo los estados del pedido (ya va dentro de migracion_v2)
 └── src/main/
     ├── java/com/naturalcenter/
@@ -88,12 +93,14 @@ natural-center/
     │   ├── AdminPedidosServlet.java    # pedidos y estados: admin y vendedor (HU-21)
     │   ├── AdminDescuentosServlet.java # descuentos con fechas
     │   ├── AdminUsuariosServlet.java   # crear/activar usuarios
-    │   ├── VendedorStockServlet.java   # stock de la sucursal del vendedor
+    │   ├── VendedorStockServlet.java   # consulta de stock (solo lectura) para el vendedor
     │   └── ReportesServlet.java        # reporte de ventas (HU-25)
     └── webapp/
         ├── index.jsp
         ├── css/style.css
+        ├── img/                # logos de Natural Center y Botica
         ├── img/productos/      # imágenes de ejemplo de los 8 productos
+        ├── fonts/              # tipografía Fraunces (licencia OFL incluida)
         └── WEB-INF/
             ├── web.xml
             └── jsp/            # vistas (catálogo, carrito, admin, etc.)
@@ -118,6 +125,8 @@ Diez tablas: `sucursal`, `usuario`, `cliente`, `categoria`, `producto`, `inventa
 # Si ya tienes una base creada con la versión anterior, NO uses schema.sql (borra todo):
 #   psql -U postgres -d natural_center -f sql/migracion_v2.sql   (si viene de antes de los descuentos)
 #   psql -U postgres -d natural_center -f sql/migracion_v3.sql   (favoritos e imágenes de ejemplo)
+#   psql -U postgres -d natural_center -f sql/migracion_v4.sql   (método de pago)
+#   psql -U postgres -d natural_center -f sql/datos_demo.sql     (opcional: pedidos de ejemplo)
 psql -U postgres -c "CREATE DATABASE natural_center ENCODING 'UTF8' TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE 'es-CO';"
 psql -U postgres -d natural_center -f sql/schema.sql
 ```
@@ -195,6 +204,7 @@ Después recarga el navegador con `Ctrl + F5`.
 |---|---|
 | `CATALINA_HOME environment variable is not defined correctly` | Falta `set CATALINA_HOME=C:\tomcat` en esa terminal. |
 | `relation "favorito" does not exist` | Falta ejecutar `sql/migracion_v3.sql` en la base ya creada. |
+| `column "metodo_pago" does not exist` | Falta ejecutar `sql/migracion_v4.sql` en la base ya creada. |
 | Error 404 | El `.war` no está en `webapps`, Tomcat no terminó de arrancar, o se usa Tomcat 9. |
 | Error 500 | Contraseña de base de datos incorrecta (`DB_PASS`) o PostgreSQL apagado. Revisar `logs/` de Tomcat. |
 | Tildes o emojis rotos | Versión anterior desplegada: redesplegar borrando `webapps/natural-center` y `work/Catalina/localhost/natural-center`. |

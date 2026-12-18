@@ -21,11 +21,14 @@
             </thead>
             <c:forEach var="i" items="${items}">
                 <tr>
-                    <td data-label="Producto"><c:out value="${i.nombre}" /></td>
+                    <td data-label="Producto"><c:set var="p" value="${i}" /><span class="thumb"><%@ include file="imagen.jspf" %></span> <a href="${ctx}/producto?id=${i.id}"><c:out value="${i.nombre}" /></a></td>
                     <td data-label="Precio">
                         <fmt:formatNumber value="${i.precio_final}" type="currency" currencySymbol="$" maxFractionDigits="0" />
                     </td>
-                    <td data-label="Cant.">${i.cantidad}</td>
+                    <td data-label="Cant.">
+                        <form class="cant" method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="cantidad"><input type="hidden" name="id" value="${i.id}">
+                            <input class="qty" type="number" name="cantidad" value="${i.cantidad}" min="0" max="${i.stock}" aria-label="Cantidad de ${i.nombre}"><button class="link">Actualizar</button></form>
+                    </td>
                     <td data-label="Subtotal">
                         <fmt:formatNumber value="${i.subtotal}" type="currency" currencySymbol="$" maxFractionDigits="0" />
                     </td>
@@ -43,6 +46,7 @@
                 </td>
             </tr>
         </table>
+        <p><a href="${ctx}/catalogo">← Seguir comprando</a></p>
         <c:choose>
             <c:when test="${empty sessionScope.usuario}">
                 <p class="alert">Para confirmar tu pedido <a href="${ctx}/login">inicia sesión</a> o <a
@@ -61,8 +65,17 @@
                             <option value="DOMICILIO">Domicilio</option>
                         </select></label>
                     <label>Dirección (si es domicilio)<input name="direccion"
-                            value="<c:out value='${sessionScope.usuario.direccion}'/>"></label><button class="btn">Confirmar
-                        pedido</button>
+                            value="<c:out value='${sessionScope.usuario.direccion}'/>"></label>
+                    <fieldset class="pagos">
+                        <legend>Método de pago</legend>
+                        <label class="pago"><input type="radio" name="pago" value="EFECTIVO" checked>
+                            <span><strong>Efectivo</strong><small>Pagas al recoger o cuando te llegue el domicilio.</small></span></label>
+                        <label class="pago"><input type="radio" name="pago" value="TRANSFERENCIA">
+                            <span><strong>Transferencia</strong><small>La sucursal te confirma los datos para transferir.</small></span></label>
+                        <label class="pago"><input type="radio" name="pago" value="TARJETA">
+                            <span><strong>Tarjeta</strong><small>Pagas con datáfono al recoger o en la entrega.</small></span></label>
+                    </fieldset>
+                    <button class="btn">Confirmar pedido</button>
                 </form>
             </c:otherwise>
         </c:choose>
