@@ -19,7 +19,7 @@ public class Db {
 		}
 	}
 	public static final String PROD = "SELECT p.*, c.nombre categoria, c.icono, trim_scale(dv.pct) descuento_pct, ROUND(p.precio*(100-dv.pct)/100.0,0) precio_final, "
-			+ "COALESCE((SELECT SUM(stock) FROM inventario i WHERE i.producto_id=p.id),0) stock FROM producto p JOIN categoria c ON c.id=p.categoria_id "
+			+ "COALESCE((SELECT SUM(stock) FROM inventario i WHERE i.producto_id=p.id AND i.activo),0) stock FROM producto p JOIN categoria c ON c.id=p.categoria_id "
 			+ "JOIN LATERAL (SELECT COALESCE(MAX(d.porcentaje),0) pct FROM descuento d WHERE d.producto_id=p.id AND d.activo AND CURRENT_DATE BETWEEN d.fecha_inicio AND d.fecha_fin) dv ON true ";
 
 	public static Connection conn() throws SQLException {

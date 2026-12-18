@@ -1554,3 +1554,16 @@ details.mas summary:hover {
         padding: .9rem
     }
 }
+
+.chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem;
+    color: var(--muted, #4b5a50);
+    flex-basis: 100%
+}
+
+.chk input {
+    width: auto
+}

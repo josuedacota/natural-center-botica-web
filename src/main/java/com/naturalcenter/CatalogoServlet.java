@@ -22,7 +22,7 @@ public class CatalogoServlet extends HttpServlet {
 				req.setAttribute("volver", "producto?id=" + l.get(0).get("id"));
 			}
 			req.setAttribute("existencias", Db.query(
-					"SELECT s.nombre, i.stock FROM inventario i JOIN sucursal s ON s.id=i.sucursal_id WHERE i.producto_id=? ORDER BY s.id",
+					"SELECT s.nombre, i.stock FROM inventario i JOIN sucursal s ON s.id=i.sucursal_id WHERE i.producto_id=? AND i.activo ORDER BY s.id",
 					Db.toInt(req.getParameter("id"))));
 			req.getRequestDispatcher("/WEB-INF/jsp/producto.jsp").forward(req, res);
 			return;
