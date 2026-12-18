@@ -47,6 +47,9 @@ public class PedidoServlet extends HttpServlet {
 			res.sendRedirect("carrito");
 			return;
 		}
+		String pago = req.getParameter("pago");
+		if (!"TRANSFERENCIA".equals(pago) && !"TARJETA".equals(pago))
+			pago = "EFECTIVO";
 		String dir = req.getParameter("direccion");
 		if ("DOMICILIO".equals(tipo) && (dir == null || dir.isBlank())) {
 			fallo(req, res, "Escribe la dirección de entrega para el domicilio.");
@@ -63,7 +66,8 @@ public class PedidoServlet extends HttpServlet {
 				for (var e : cart.entrySet()) {
 					var fila = Db.query(c, Db.PROD + "WHERE p.id=? AND p.activo", e.getKey());
 					if (fila.isEmpty())
-						throw new IllegalStateException("Un producto del carrito ya no está disponible. Quítalo e intenta de nuevo.");
+						throw new IllegalStateException(
+								"Un producto del carrito ya no está disponible. Quítalo e intenta de nuevo.");
 					BigDecimal pf = (BigDecimal) fila.get(0).get("precio_final");
 					precios.put(e.getKey(), pf);
 					pcts.put(e.getKey(), fila.get(0).get("descuento_pct"));
@@ -75,8 +79,8 @@ public class PedidoServlet extends HttpServlet {
 								"No hay existencias suficientes en la sucursal elegida para uno de los productos.");
 				}
 				int pid = (Integer) Db.query(c,
-						"INSERT INTO pedido(usuario_id,sucursal_id,tipo_entrega,direccion_entrega,total) VALUES (?,?,?,?,?) RETURNING id",
-						uid(req), suc, tipo, dir, total).get(0).get("id");
+						"INSERT INTO pedido(usuario_id,sucursal_id,tipo_entrega,direccion_entrega,total,metodo_pago) VALUES (?,?,?,?,?,?) RETURNING id",
+						uid(req), suc, tipo, dir, total, pago).get(0).get("id");
 				for (var e : cart.entrySet())
 					Db.update(c,
 							"INSERT INTO detalle_pedido(pedido_id,producto_id,cantidad,precio_unitario,porcentaje_descuento) VALUES (?,?,?,?,?)",
@@ -97,31 +101,34 @@ public class PedidoServlet extends HttpServlet {
 	}
 
 	private void cancelar(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-        	Integer id = Db.toInt(req.getParameter("id"));
-        	boolean ok = false;
-        	if (id != null) {
-            	try (Connection c = Db.conn()) {
-                	c.setAutoCommit(false);
-                	try {
-                    	var p = Db.query(c, "SELECT sucursal_id, estado FROM pedido WHERE id=? AND usuario_id=? FOR UPDATE", id, uid(req));
-                    	if (!p.isEmpty() && "PENDIENTE".equals(p.get(0).get("estado"))) {
-                        	Db.update(c, "UPDATE inventario i SET stock = i.stock + d.cantidad FROM detalle_pedido d WHERE d.pedido_id=? AND i.producto_id=d.producto_id AND i.sucursal_id=?", id, p.get(0).get("sucursal_id"));
-                        	Db.update(c, "UPDATE pedido SET estado='CANCELADO' WHERE id=?", id);
-                        	c.commit();
-                        	ok = true;
-                    	} else {
-                        	c.rollback();
-                    	}
-                	} catch (SQLException | RuntimeException e) {
-                    	c.rollback();
-                    	throw e;
-                	}
-            	} catch (SQLException e) {
-                	throw new ServletException(e);
-            	}
-        	}
-        	res.sendRedirect(ok ? "pedido?cancelado=" + id : "pedido?error=cancelar");
-    	}
+		Integer id = Db.toInt(req.getParameter("id"));
+		boolean ok = false;
+		if (id != null) {
+			try (Connection c = Db.conn()) {
+				c.setAutoCommit(false);
+				try {
+					var p = Db.query(c, "SELECT sucursal_id, estado FROM pedido WHERE id=? AND usuario_id=? FOR UPDATE",
+							id, uid(req));
+					if (!p.isEmpty() && "PENDIENTE".equals(p.get(0).get("estado"))) {
+						Db.update(c,
+								"UPDATE inventario i SET stock = i.stock + d.cantidad FROM detalle_pedido d WHERE d.pedido_id=? AND i.producto_id=d.producto_id AND i.sucursal_id=?",
+								id, p.get(0).get("sucursal_id"));
+						Db.update(c, "UPDATE pedido SET estado='CANCELADO' WHERE id=?", id);
+						c.commit();
+						ok = true;
+					} else {
+						c.rollback();
+					}
+				} catch (SQLException | RuntimeException e) {
+					c.rollback();
+					throw e;
+				}
+			} catch (SQLException e) {
+				throw new ServletException(e);
+			}
+		}
+		res.sendRedirect(ok ? "pedido?cancelado=" + id : "pedido?error=cancelar");
+	}
 
 	/** Guarda el mensaje en la sesión y vuelve al carrito, que lo muestra. */
 	private static void fallo(HttpServletRequest req, HttpServletResponse res, String msg) throws IOException {

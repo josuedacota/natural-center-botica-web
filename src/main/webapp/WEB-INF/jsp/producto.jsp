@@ -3,15 +3,20 @@
     <a href="${ctx}/catalogo">← Volver al catálogo</a>
     <section class="detalle">
       <div class="img big">
-        <c:choose>
-          <c:when test="${not empty p.imagen_url}"><img src="${p.imagen_url}" alt="${p.nombre}"></c:when>
-          <c:otherwise>${p.icono}</c:otherwise>
-        </c:choose>
+        <%@ include file="imagen.jspf" %>
       </div>
-      <div><small>${p.categoria}</small>
-        <h1>${p.nombre}</h1>
-        <p>${p.descripcion}</p>
-        <p class="muted">Presentación: ${p.presentacion}</p>
+      <div><small>
+          <c:out value="${p.categoria}" />
+        </small>
+        <h1>
+          <c:out value="${p.nombre}" />
+        </h1>
+        <p>
+          <c:out value="${p.descripcion}" />
+        </p>
+        <p class="muted">Presentación:
+          <c:out value="${p.presentacion}" />
+        </p>
         <p class="price big">
           <fmt:formatNumber value="${p.precio_final}" type="currency" currencySymbol="$" maxFractionDigits="0" />
           <c:if test="${p.descuento_pct > 0}"><s>
@@ -21,16 +26,39 @@
         <h3>Existencias por sucursal</h3>
         <ul>
           <c:forEach var="e" items="${existencias}">
-            <li>${e.nombre}: <b class="${e.stock > 0 ? 'ok' : 'no'}">${e.stock > 0 ? e.stock : 'Agotado'}${e.stock > 0 ? ' unidades' : ''}</b></li>
+            <li>
+              <c:out value="${e.nombre}" />: <b class="${e.stock > 0 ? 'ok' : 'no'}">${e.stock > 0 ? e.stock :
+                'Agotado'}${e.stock > 0 ? ' unidades' : ''}</b>
+            </li>
           </c:forEach>
         </ul>
-        <c:if test="${p.stock > 0 and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}">
-          <form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input
-              type="hidden" name="id" value="${p.id}">
-            <input class="qty" type="number" name="cantidad" value="1" min="1"><button class="btn">Agregar al
-              carrito</button>
-          </form>
-        </c:if>
+        <div class="acciones">
+          <c:if test="${p.stock > 0 and (empty sessionScope.usuario or sessionScope.usuario.rol == 'CLIENTE')}">
+            <form method="post" action="${ctx}/carrito"><input type="hidden" name="accion" value="agregar"><input
+                type="hidden" name="id" value="${p.id}">
+              <input class="qty" type="number" name="cantidad" value="1" min="1" max="${p.stock}"
+                aria-label="Cantidad"><button class="btn"><svg class="ico" aria-hidden="true">
+                  <use href="#i-carrito" />
+                </svg>Agregar al carrito</button>
+            </form>
+          </c:if>
+          <c:choose>
+            <c:when test="${sessionScope.usuario.rol == 'CLIENTE'}">
+              <form method="post" action="${ctx}/favoritos">
+                <input type="hidden" name="accion" value="alternar"><input type="hidden" name="id" value="${p.id}">
+                <input type="hidden" name="volver" value="<c:out value='${volver}'/>">
+                <button class="btn ghost ${esFavorito ? 'on' : ''}" aria-pressed="${esFavorito}"><svg class="ico"
+                    aria-hidden="true">
+                    <use href="#i-corazon" />
+                  </svg>${esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}</button>
+              </form>
+            </c:when>
+            <c:when test="${empty sessionScope.usuario}"><a class="enlace-ico" href="${ctx}/login"><svg class="ico"
+                  aria-hidden="true">
+                  <use href="#i-corazon" />
+                </svg>Inicia sesión para guardar en favoritos</a></c:when>
+          </c:choose>
+        </div>
       </div>
     </section>
     <%@ include file="footer.jspf" %>
